@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next } = await searchParams;
   return (
     <main className="grid min-h-screen md:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-sidebar p-12 text-white md:flex">
+      <section className="login-enter relative hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white md:flex">
         <Logo />
         <div>
           <h1 className="text-4xl font-semibold leading-tight">
@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <p className="text-xs text-sidebar-ink/60">Private workspace · team members only</p>
       </section>
       <section className="flex items-center justify-center p-8">
-        <div className="w-full max-w-sm">
+        <div className="login-enter w-full max-w-sm">
           <div className="mb-8 md:hidden"><Logo /></div>
           <h2 className="text-2xl font-semibold">Sign in</h2>
           <p className="mb-6 mt-1 text-sm text-ink-2">Accounts are created by invitation only.</p>

@@ -3,22 +3,36 @@ import type { ReactNode } from "react";
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-ink-2">{subtitle}</p>}
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0">
+        <h1 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.02em] text-balance">{title}</h1>
+        {subtitle && <p className="mt-1.5 max-w-[65ch] text-sm text-ink-2">{subtitle}</p>}
       </div>
-      {action}
+      {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
     </div>
   );
 }
 
-export function Card({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
+export function Card({ title, action, children, className = "" }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(28_26_36/0.04)] ${className}`}>
-      {title && <h2 className="mb-4 text-sm font-semibold text-ink">{title}</h2>}
+    <section className={`card rounded-xl border border-line bg-surface p-5 ${className}`}>
+      {(title || action) && (
+        <div className={`mb-4 flex items-center justify-between gap-3 ${className.includes("p-0") ? "px-5 pt-4" : ""}`}>
+          {title && <h2 className="text-sm font-semibold text-ink">{title}</h2>}
+          {action}
+        </div>
+      )}
       {children}
     </section>
+  );
+}
+
+/** A quiet text link for a card's header, such as "Full report →". */
+export function CardLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="m-arrow-link shrink-0 text-[13px] font-medium text-ink-2 hover:text-flame-1">
+      {children} <span aria-hidden>→</span>
+    </Link>
   );
 }
 

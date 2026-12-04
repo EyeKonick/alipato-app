@@ -3,13 +3,15 @@ import { NavLinks } from "./nav-links";
 
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-sidebar text-sidebar-ink md:flex">
-      <div className="px-5 py-6 text-white">
+    <aside className="sidebar-scroll sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-sidebar text-sidebar-ink md:flex">
+      <div className="flex h-16 shrink-0 items-center gap-2 px-6 text-white">
         <Logo />
-        <p className="mt-1 pl-9 text-[11px] uppercase tracking-widest text-sidebar-ink/60">Ops</p>
+        <span className="rounded-md border border-white/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-widest text-sidebar-ink/70">Ops</span>
       </div>
-      <NavLinks />
-      <p className="px-5 py-4 text-[11px] text-sidebar-ink/50">Igniting your local business.</p>
+      <div className="flex flex-1 flex-col pb-4 pt-4">
+        <NavLinks />
+        <p className="px-6 pt-3 text-[11px] text-sidebar-ink/45">Igniting your local business.</p>
+      </div>
     </aside>
   );
 }

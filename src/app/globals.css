@@ -54,42 +54,68 @@ body {
   --series-2: #f47230;
 }
 
+
+/* ------------------------------------------------------------------ browser surfaces
+   The parts no component draws still carry the palette. */
+html {
+  scrollbar-gutter: stable;          /* pages with and without a scrollbar keep the same width */
+  scroll-padding-top: 5rem;          /* anchors land below the sticky top bar */
+  scrollbar-color: color-mix(in oklab, var(--ink) 22%, transparent) transparent;
+}
+::selection { background: color-mix(in oklab, var(--flame-1) 18%, transparent); color: var(--ink); }
+input, textarea { caret-color: var(--flame-1); }
+.sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.14) transparent; }
+.overflow-x-auto { scrollbar-width: thin; }
+
 /* ------------------------------------------------------------------ motion
-   One small layer, numbers from the taste-skill motion spec: hover in 150ms, out 120ms, press 90ms,
-   one ease-out, transform and opacity only. Nothing moves because the page scrolled. */
+   Operate mode: motion confirms an action or keeps a change continuous, nothing else.
+   Feedback 120–150ms, state 200–300ms, one decelerating curve, exits faster than entrances.
+   Nothing moves because the page scrolled; the top bar only gains its edge once content is beneath it. */
 :root {
   --m-in: 150ms;
   --m-out: 120ms;
   --m-press: 90ms;
   --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --m-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-1: 0 1px 2px rgb(28 26 36 / 0.04), 0 1px 1px rgb(28 26 36 / 0.02);
+  --shadow-hover: 0 1px 2px rgb(28 26 36 / 0.04), 0 10px 28px -14px rgb(28 26 36 / 0.22);
 }
 
 /* colour answers on every link and button */
 a, button, summary {
   transition: color var(--m-out) var(--m-ease), background-color var(--m-out) var(--m-ease),
     border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease),
-    transform var(--m-press) var(--m-ease);
+    opacity var(--m-out) var(--m-ease), transform var(--m-press) var(--m-ease);
 }
-a:hover, button:hover { transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-press); }
+a:hover, button:hover { transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-press); }
 
 /* focus: a 2px ring in the action colour, 2px off the control, no transition */
 :focus-visible { outline: 2px solid var(--flame-1); outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
 
-/* buttons step 1px on hover and press 1px down at .985 */
+/* surfaces */
+.card { box-shadow: var(--shadow-1); }
+
+/* primary buttons darken a step and rise 1px on hover, press 1px down at .985 */
 :is(a, button).flame-bg:not(:disabled), .btn {
   position: relative;
   isolation: isolate;
+  z-index: 0;
+}
+:is(a, button).flame-bg:not(:disabled) {
+  box-shadow: 0 1px 2px rgb(28 26 36 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 :is(a, button).flame-bg:not(:disabled)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
   background: rgb(28 26 36 / 0); transition: background-color var(--m-out) var(--m-ease);
 }
-:is(a, button).flame-bg:not(:disabled):hover::after { background: rgb(28 26 36 / 0.12); transition-duration: var(--m-in); }
-:is(a, button).flame-bg:not(:disabled), .btn { z-index: 0; }
+:is(a, button).flame-bg:not(:disabled):hover::after { background: rgb(28 26 36 / 0.1); transition-duration: var(--m-in); }
 @media (hover: hover) and (pointer: fine) {
-  :is(a, button).flame-bg:not(:disabled):hover, .btn:hover { transform: translateY(-1px); }
+  :is(a, button).flame-bg:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--flame-1) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  }
+  .btn:hover { transform: translateY(-1px); }
 }
 :is(a, button).flame-bg:not(:disabled):active, .btn:active { transform: translateY(1px) scale(0.985); }
 
@@ -99,25 +125,70 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
   .m-lift:hover {
     transform: translateY(-2px);
     border-color: color-mix(in oklab, var(--line) 55%, var(--ink));
-    box-shadow: 0 8px 24px -12px rgb(28 26 36 / 0.18);
+    box-shadow: var(--shadow-hover);
   }
 }
 .m-lift:active { transform: translateY(0); }
+
+/* a list row inside a card is one target: the whole row tints, edge to edge */
+.m-row { display: flex; border-radius: 0.5rem; }
+.m-row.grid { display: grid; }
+@media (hover: hover) and (pointer: fine) {
+  .m-row:hover { background: color-mix(in oklab, var(--surface-2) 70%, transparent); }
+}
+.m-row:active { background: var(--surface-2); }
+li + li > .m-row { margin-top: 1px; }
 
 /* a text link with an arrow: the arrow nudges 3px */
 .m-arrow-link span[aria-hidden] { display: inline-block; transition: transform var(--m-out) var(--m-ease); }
 .m-arrow-link:is(:hover, :focus-visible) span[aria-hidden] { transform: translateX(3px); transition-duration: var(--m-in); }
 
-/* table rows answer the pointer */
+/* table rows answer the pointer; the row's first link takes the action colour with it */
+thead th { font-weight: 500; letter-spacing: 0.06em; }
 tbody tr { transition: background-color var(--m-out) var(--m-ease); }
 tbody tr:has(a):hover { background: color-mix(in oklab, var(--surface-2) 60%, transparent); transition-duration: var(--m-in); }
+tbody tr:has(a):hover td:first-child a { color: var(--flame-1); }
 
-/* the page's content arrives once per navigation: the header first, then the rest */
-@keyframes m-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.page-enter > * { animation: m-rise 420ms var(--m-ease-enter) both; }
-.page-enter > *:nth-child(2) { animation-delay: 50ms; }
-.page-enter > *:nth-child(3) { animation-delay: 100ms; }
-.page-enter > *:nth-child(n + 4) { animation-delay: 140ms; }
+/* sidebar: one lit marker that travels (see nav-links.tsx), quiet hover on the rest */
+.nav-marker { background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04); }
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:not([aria-current]):hover { background: rgb(255 255 255 / 0.045); }
+}
+.nav-item:active { transform: scale(0.99); }
+
+::view-transition-group(.nav-slide) { animation-duration: 340ms; animation-timing-function: var(--m-ease-enter); }
+::view-transition-old(.nav-slide), ::view-transition-new(.nav-slide) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(.nav-slide) { display: none; }
+/* the rest of the page does not crossfade: its content has its own short arrival below */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+
+/* sticky top bar: transparent edge at rest, a border and soft shadow once content scrolls beneath */
+@supports (animation-timeline: scroll()) {
+  .topbar {
+    border-bottom-color: transparent;
+    animation: topbar-edge linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+  @keyframes topbar-edge {
+    to { border-bottom-color: var(--line); box-shadow: 0 8px 24px -18px rgb(28 26 36 / 0.3); }
+  }
+}
+
+/* the page's content arrives once per navigation: short, small, the header first */
+@keyframes m-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-enter > * { animation: m-rise 300ms var(--m-ease-enter) both; }
+.page-enter > *:nth-child(2) { animation-delay: 35ms; }
+.page-enter > *:nth-child(3) { animation-delay: 70ms; }
+.page-enter > *:nth-child(n + 4) { animation-delay: 100ms; }
+
+/* proportion bars fill from zero so the comparison reads as it lands */
+@keyframes m-grow { from { transform: scaleX(0); } to { transform: none; } }
+.m-bar { transform-origin: left center; animation: m-grow 560ms var(--m-ease-enter) 120ms both; }
+
+/* boards scroll sideways in columns and stop on a column edge */
+.board-scroll { scroll-snap-type: x proximity; overscroll-behavior-x: contain; scroll-padding-inline: 0.25rem; scrollbar-width: thin; }
+.board-scroll > * { scroll-snap-align: start; }
 
 /* loading skeleton: a slow shimmer while the next page is fetched */
 @keyframes m-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
@@ -128,20 +199,30 @@ tbody tr:has(a):hover { background: color-mix(in oklab, var(--surface-2) 60%, tr
   animation: m-shimmer 1.4s linear infinite;
 }
 
-/* mobile drawer */
+/* mobile drawer: slides in 240ms, leaves in 160ms */
 @keyframes m-drawer { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
-.drawer-panel { animation: m-drawer 220ms var(--m-ease) both; }
+.drawer-panel { animation: m-drawer 240ms var(--m-ease-enter) both; }
 .drawer-scrim { animation: m-fade 200ms var(--m-ease) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
-  .m-lift:hover, :is(a, button).flame-bg:hover, .btn:hover, :is(a, button).flame-bg:active, .btn:active,
-  .m-arrow-link span[aria-hidden] { transform: none !important; }
-}
+[data-closing] .drawer-panel { animation: m-drawer 160ms cubic-bezier(0.4, 0, 1, 1) reverse both; }
+[data-closing] .drawer-scrim { animation: m-fade 160ms var(--m-ease) reverse both; }
 
 /* the bell swings once when a notification arrives; the menu drops 6px as it opens */
 @keyframes bell-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 45% { transform: rotate(-10deg); } 70% { transform: rotate(5deg); } }
 .bell-ring { animation: bell-ring 800ms var(--m-ease) both; transform-origin: 50% 10%; }
-@keyframes menu-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-.menu-pop { animation: menu-pop 200ms var(--m-ease) both; }
+@keyframes menu-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.menu-pop { animation: menu-pop 180ms var(--m-ease-enter) both; transform-origin: top right; }
+
+/* sign-in: the statement settles in once, the form follows */
+.login-enter > * { animation: m-rise 520ms var(--m-ease-enter) both; }
+.login-enter > *:nth-child(2) { animation-delay: 80ms; }
+.login-enter > *:nth-child(3) { animation-delay: 160ms; }
+
+/* reduced motion: no travel, no shimmer; colour and opacity feedback stays */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .m-lift:hover, :is(a, button).flame-bg:hover, .btn:hover, :is(a, button).flame-bg:active, .btn:active,
+  .nav-item:active, .m-arrow-link span[aria-hidden] { transform: none !important; }
+  html { scroll-behavior: auto; }
+}

@@ -47,7 +47,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
           {stage && <input type="hidden" name="stage" value={stage} />}
           {view === "board" && <input type="hidden" name="view" value="board" />}
           <input name="q" defaultValue={q} placeholder="Search name or contact…"
-            className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm outline-none focus:border-flame-1" />
+            className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm outline-none transition-[border-color,box-shadow] duration-150 hover:border-ink/20 focus:border-flame-1 focus:ring-3 focus:ring-flame-1/15" />
         </form>
         {view === "table" && (
           <>
@@ -57,14 +57,16 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
             ))}
           </>
         )}
-        <div className="ml-auto flex rounded-lg border border-line bg-surface p-0.5 text-sm">
-          <Link href={link({ view: "" })} className={`rounded-md px-3 py-1 ${view === "table" ? "bg-surface-2 font-medium" : "text-ink-2"}`}>Table</Link>
-          <Link href={link({ view: "board", stage: "" })} className={`rounded-md px-3 py-1 ${view === "board" ? "bg-surface-2 font-medium" : "text-ink-2"}`}>Board</Link>
+        <div className="ml-auto flex rounded-lg bg-surface-2 p-0.5 text-sm" role="group" aria-label="View">
+          <Link href={link({ view: "" })} aria-current={view === "table" ? "page" : undefined}
+            className={`rounded-md px-3 py-1 ${view === "table" ? "bg-surface font-medium text-ink shadow-[0_1px_2px_rgb(28_26_36/0.1)]" : "text-ink-2 hover:text-ink"}`}>Table</Link>
+          <Link href={link({ view: "board", stage: "" })} aria-current={view === "board" ? "page" : undefined}
+            className={`rounded-md px-3 py-1 ${view === "board" ? "bg-surface font-medium text-ink shadow-[0_1px_2px_rgb(28_26_36/0.1)]" : "text-ink-2 hover:text-ink"}`}>Board</Link>
         </div>
       </div>
 
       {view === "board" ? (
-        <div className="flex gap-3 overflow-x-auto pb-4">
+        <div className="board-scroll -mx-1 flex gap-3 overflow-x-auto px-1 pb-4">
           {STAGES.filter((s) => s.value !== "cancelled").map((s) => {
             const col = rows.filter((r) => r.stage === s.value);
             return (
@@ -95,7 +97,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
               </thead>
               <tbody className="divide-y divide-line">
                 {rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-surface-2/60">
+                  <tr key={r.id}>
                     <td className="px-5 py-3">
                       <Link href={`/clients/${r.id}`} className="font-medium hover:text-flame-1">{r.company_name}</Link>
                       {r.industry && <p className="text-xs text-ink-2">{r.industry}</p>}
@@ -119,7 +121,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
 
 function FilterPill({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
-    <Link href={href} className={`rounded-full px-3 py-1 text-xs ${active ? "bg-ink text-white" : "bg-surface text-ink-2 border border-line hover:text-ink"}`}>
+    <Link href={href} aria-current={active ? "page" : undefined} className={`rounded-full border px-3 py-1 text-xs ${active ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-2 hover:border-ink/25 hover:text-ink"}`}>
       {children}
     </Link>
   );

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ColumnChart } from "@/components/charts/column-chart";
-import { Badge, Card, Empty, PageHeader, Stat } from "@/components/ui";
+import { Badge, Card, CardLink, Empty, PageHeader, Stat } from "@/components/ui";
 import { addDays, todayISO } from "@/lib/dates";
 import { formatDate, formatPeso } from "@/lib/format";
 import { syncBilling } from "@/lib/server/billing";
@@ -61,6 +61,8 @@ export default async function Dashboard() {
     Math.max(0, n(i.amount) - (i.payments ?? []).reduce((t, p) => t + n(p.amount), 0));
   const overdue = (open.data ?? []).filter((i) => i.status === "overdue" || i.due_date < today);
   const upcoming = (open.data ?? []).filter((i) => i.status === "due" && i.due_date >= today);
+  const pipeline = STAGES.filter((s) => !["paused", "cancelled"].includes(s.value)).map((s) => ({ ...s, count: stages[s.value] ?? 0 }));
+  const pipelineMax = Math.max(1, ...pipeline.map((s) => s.count));
   const monthName = new Date(`${today}T00:00:00Z`).toLocaleDateString("en-PH", { month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
@@ -74,7 +76,7 @@ export default async function Dashboard() {
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        <Card title="Last 6 months" className="lg:col-span-2">
+        <Card title="Last 6 months" action={<CardLink href="/reports">Full report</CardLink>} className="lg:col-span-2">
           <ColumnChart
             height={200}
             labels={months.map((m) => m.label)}
@@ -83,16 +85,18 @@ export default async function Dashboard() {
               { name: "Expenses", color: "var(--series-2)", values: months.map((m) => sum(inMonth(expenses.data, "spent_on", m.key))) },
             ]}
           />
-          <Link href="/reports" className="m-arrow-link mt-2 inline-block text-sm text-flame-1 hover:text-ink">Full report <span aria-hidden>→</span></Link>
         </Card>
 
-        <Card title="Pipeline">
-          <ul className="space-y-2 text-sm">
-            {STAGES.filter((s) => !["paused", "cancelled"].includes(s.value)).map((s) => (
+        <Card title="Pipeline" action={<CardLink href="/clients?view=board">Board</CardLink>}>
+          <ul className="-mx-2 text-sm">
+            {pipeline.map((s) => (
               <li key={s.value}>
-                <Link href={`/clients?stage=${s.value}`} className="flex justify-between hover:text-flame-1">
-                  <span className="text-ink-2">{s.label}</span>
-                  <span className="font-medium tabular-nums">{stages[s.value] ?? 0}</span>
+                <Link href={`/clients?stage=${s.value}`} className="m-row group grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-2 py-2">
+                  <span className="text-ink-2 group-hover:text-ink">{s.label}</span>
+                  <span className="font-medium tabular-nums">{s.count}</span>
+                  <span aria-hidden className="col-span-2 h-1 overflow-hidden rounded-full bg-surface-2">
+                    <span className="m-bar flame-bg block h-full rounded-full" style={{ width: `${(s.count / pipelineMax) * 100}%` }} />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -101,22 +105,24 @@ export default async function Dashboard() {
 
         <Card title="Payments to chase" className="lg:col-span-2">
           {overdue.length || upcoming.length ? (
-            <ul className="divide-y divide-line text-sm">
+            <ul className="-mx-2 text-sm">
               {[...overdue, ...upcoming].map((i) => {
                 const c = i.client as unknown as ClientRef;
                 const late = overdue.includes(i);
                 return (
-                  <li key={i.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <Link href={`/billing/invoices/${i.id}`} className="min-w-0 hover:text-flame-1">
-                      <span className="font-medium">{c?.company_name}</span>
-                      <span className="text-ink-2"> · {i.description}</span>
-                    </Link>
-                    <span className="shrink-0 text-right">
-                      <span className="font-medium tabular-nums">{formatPeso(balance(i as never))}</span>
-                      <span className={`block text-xs ${late ? "text-bad" : "text-ink-2"}`}>
-                        {i.status === "overdue" ? "overdue · " : late ? "past due · " : "due "}{formatDate(i.due_date)}
+                  <li key={i.id}>
+                    <Link href={`/billing/invoices/${i.id}`} className="m-row flex items-center justify-between gap-3 px-2 py-2.5">
+                      <span className="min-w-0 truncate">
+                        <span className="font-medium">{c?.company_name}</span>
+                        <span className="text-ink-2"> · {i.description}</span>
                       </span>
-                    </span>
+                      <span className="shrink-0 text-right">
+                        <span className="font-medium tabular-nums">{formatPeso(balance(i as never))}</span>
+                        <span className={`block text-xs ${late ? "text-bad" : "text-ink-2"}`}>
+                          {i.status === "overdue" ? "overdue · " : late ? "past due · " : "due "}{formatDate(i.due_date)}
+                        </span>
+                      </span>
+                    </Link>
                   </li>
                 );
               })}
@@ -124,7 +130,7 @@ export default async function Dashboard() {
           ) : <Empty>Nothing due in the next two weeks.</Empty>}
         </Card>
 
-        <Card title="Recent payments">
+        <Card title="Recent payments" action={<CardLink href="/billing">Billing</CardLink>}>
           {recent.data?.length ? (
             <ul className="space-y-2.5 text-sm">
               {recent.data.map((p) => {
@@ -146,29 +152,33 @@ export default async function Dashboard() {
 
         <Card title="Renewals in the next 30 days" className="lg:col-span-2">
           {renewals.data?.length ? (
-            <ul className="divide-y divide-line text-sm">
+            <ul className="-mx-2 text-sm">
               {renewals.data.map((s) => (
-                <li key={s.id} className="flex items-center justify-between py-2.5">
-                  <Link href={`/expenses/subscriptions/${s.id}`} className="hover:text-flame-1">
-                    {s.name} {s.vendor && <span className="text-ink-2">· {s.vendor}</span>}
+                <li key={s.id}>
+                  <Link href={`/expenses/subscriptions/${s.id}`} className="m-row flex items-center justify-between gap-3 px-2 py-2.5">
+                    <span className="min-w-0 truncate">
+                      {s.name} {s.vendor && <span className="text-ink-2">· {s.vendor}</span>}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <span className="tabular-nums">{formatPeso(n(s.amount))}</span>
+                      {s.next_renewal < today ? <Badge tone="cancelled">passed</Badge> : <span className="text-ink-2">{formatDate(s.next_renewal)}</span>}
+                    </span>
                   </Link>
-                  <span className="flex items-center gap-2">
-                    <span className="tabular-nums">{formatPeso(n(s.amount))}</span>
-                    {s.next_renewal < today ? <Badge tone="cancelled">passed</Badge> : <span className="text-ink-2">{formatDate(s.next_renewal)}</span>}
-                  </span>
                 </li>
               ))}
             </ul>
           ) : <Empty>No domains or subscriptions renewing soon.</Empty>}
         </Card>
 
-        <Card title="My open tasks">
+        <Card title="My open tasks" action={<CardLink href="/tasks">All tasks</CardLink>}>
           {tasks.data?.length ? (
-            <ul className="space-y-2 text-sm">
+            <ul className="-mx-2 text-sm">
               {tasks.data.map((t) => (
-                <li key={t.id} className="flex justify-between gap-2">
-                  <span className="truncate">{t.title}</span>
-                  {t.due_date && <span className="shrink-0 text-ink-2">{formatDate(t.due_date)}</span>}
+                <li key={t.id}>
+                  <Link href={`/tasks/${t.id}`} className="m-row flex justify-between gap-2 px-2 py-2">
+                    <span className="truncate">{t.title}</span>
+                    {t.due_date && <span className={`shrink-0 ${t.due_date < today ? "text-bad" : "text-ink-2"}`}>{formatDate(t.due_date)}</span>}
+                  </Link>
                 </li>
               ))}
             </ul>
