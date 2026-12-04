@@ -3,6 +3,7 @@ import { supabaseConfigured } from "@/lib/supabase/env";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Sign in" };
+export const instant = false;
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next } = await searchParams;

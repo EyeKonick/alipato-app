@@ -8,8 +8,8 @@ export function LoginForm({ next }: { next: string }) {
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       <label className="block text-sm">
-        <span className="text-ink-2">Email</span>
-        <input name="email" type="email" autoComplete="email" required
+        <span className="text-ink-2">Username</span>
+        <input name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required
           className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2.5 outline-none focus:border-flame-1" />
       </label>
       <label className="block text-sm">

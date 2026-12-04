@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Sidebar } from "@/components/sidebar";
+import { PageTransition } from "@/components/page-transition";
 import { Topbar } from "@/components/topbar";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
@@ -19,13 +20,22 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     .eq("id", user.id)
     .maybeSingle();
   if (!profile?.active) redirect("/auth/signout");
+  const { data: notifications } = await supabase
+    .from("notifications")
+    .select("id, kind, title, body, link, read_at, created_at")
+    .eq("recipient_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(30);
 
   return (
     <div className="flex min-h-screen">
+      <a href="#main" className="sr-only z-50 rounded-lg bg-surface px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar name={profile.full_name || user.email || ""} />
-        <main className="flex-1 p-6 lg:p-8">{children}</main>
+        <Topbar name={profile.full_name || user.email?.split("@")[0] || ""} userId={user.id} notifications={notifications ?? []} />
+        <main id="main" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <PageTransition>{children}</PageTransition>
+        </main>
       </div>
     </div>
   );

@@ -40,3 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.local.example
+
+# real client data, run by hand in Supabase; never commit
+/supabase/seed/
+# local design-tool state
+/.taste-skill/

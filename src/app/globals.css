@@ -37,15 +37,111 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-inter), system-ui, sans-serif;
-  font-feature-settings: "tnum" 1, "cv11" 1;
+  font-feature-settings: "cv11" 1;
 }
 
 .flame-bg {
   background-image: linear-gradient(135deg, var(--flame-1), var(--flame-2));
 }
 .flame-text {
-  background-image: linear-gradient(135deg, var(--flame-1), var(--flame-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--flame-1);
 }
+
+/* Chart series (validated: light surface, adjacent CVD ΔE 26.6). Orange is below 3:1,
+   so every chart ships with a legend and a table view. */
+:root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+}
+
+/* ------------------------------------------------------------------ motion
+   One small layer, numbers from the taste-skill motion spec: hover in 150ms, out 120ms, press 90ms,
+   one ease-out, transform and opacity only. Nothing moves because the page scrolled. */
+:root {
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --m-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* colour answers on every link and button */
+a, button, summary {
+  transition: color var(--m-out) var(--m-ease), background-color var(--m-out) var(--m-ease),
+    border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease),
+    transform var(--m-press) var(--m-ease);
+}
+a:hover, button:hover { transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-press); }
+
+/* focus: a 2px ring in the action colour, 2px off the control, no transition */
+:focus-visible { outline: 2px solid var(--flame-1); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+
+/* buttons step 1px on hover and press 1px down at .985 */
+:is(a, button).flame-bg:not(:disabled), .btn {
+  position: relative;
+  isolation: isolate;
+}
+:is(a, button).flame-bg:not(:disabled)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
+  background: rgb(28 26 36 / 0); transition: background-color var(--m-out) var(--m-ease);
+}
+:is(a, button).flame-bg:not(:disabled):hover::after { background: rgb(28 26 36 / 0.12); transition-duration: var(--m-in); }
+:is(a, button).flame-bg:not(:disabled), .btn { z-index: 0; }
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button).flame-bg:not(:disabled):hover, .btn:hover { transform: translateY(-1px); }
+}
+:is(a, button).flame-bg:not(:disabled):active, .btn:active { transform: translateY(1px) scale(0.985); }
+
+/* a linked card lifts 2px, its border darkens a step, a soft shadow only while hovered */
+.m-lift { transition: transform 180ms var(--m-ease), border-color 180ms var(--m-ease), box-shadow 180ms var(--m-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .m-lift:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--line) 55%, var(--ink));
+    box-shadow: 0 8px 24px -12px rgb(28 26 36 / 0.18);
+  }
+}
+.m-lift:active { transform: translateY(0); }
+
+/* a text link with an arrow: the arrow nudges 3px */
+.m-arrow-link span[aria-hidden] { display: inline-block; transition: transform var(--m-out) var(--m-ease); }
+.m-arrow-link:is(:hover, :focus-visible) span[aria-hidden] { transform: translateX(3px); transition-duration: var(--m-in); }
+
+/* table rows answer the pointer */
+tbody tr { transition: background-color var(--m-out) var(--m-ease); }
+tbody tr:has(a):hover { background: color-mix(in oklab, var(--surface-2) 60%, transparent); transition-duration: var(--m-in); }
+
+/* the page's content arrives once per navigation: the header first, then the rest */
+@keyframes m-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-enter > * { animation: m-rise 420ms var(--m-ease-enter) both; }
+.page-enter > *:nth-child(2) { animation-delay: 50ms; }
+.page-enter > *:nth-child(3) { animation-delay: 100ms; }
+.page-enter > *:nth-child(n + 4) { animation-delay: 140ms; }
+
+/* loading skeleton: a slow shimmer while the next page is fetched */
+@keyframes m-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.skeleton {
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, var(--surface-2) 25%, color-mix(in oklab, var(--surface-2) 40%, var(--surface)) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: m-shimmer 1.4s linear infinite;
+}
+
+/* mobile drawer */
+@keyframes m-drawer { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+.drawer-panel { animation: m-drawer 220ms var(--m-ease) both; }
+.drawer-scrim { animation: m-fade 200ms var(--m-ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+  .m-lift:hover, :is(a, button).flame-bg:hover, .btn:hover, :is(a, button).flame-bg:active, .btn:active,
+  .m-arrow-link span[aria-hidden] { transform: none !important; }
+}
+
+/* the bell swings once when a notification arrives; the menu drops 6px as it opens */
+@keyframes bell-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 45% { transform: rotate(-10deg); } 70% { transform: rotate(5deg); } }
+.bell-ring { animation: bell-ring 800ms var(--m-ease) both; transform-origin: 50% 10%; }
+@keyframes menu-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.menu-pop { animation: menu-pop 200ms var(--m-ease) both; }

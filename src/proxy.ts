@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login", "/api/collect", "/t.js"];
+// /api/cron checks its own secret; /api/collect and /t.js serve client websites.
+const PUBLIC_PATHS = ["/login", "/api/collect", "/api/cron", "/t.js"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
