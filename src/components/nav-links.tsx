@@ -25,7 +25,7 @@ export function NavLinks({ onNavigate, marker = "nav-active" }: { onNavigate?: (
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         className={`nav-item group relative flex min-h-9 items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] ${
-          active ? "text-white" : "hover:text-white"
+          active ? "font-semibold text-flame-1" : "text-ink-2 hover:text-ink"
         }`}
       >
         {active && (
@@ -36,7 +36,7 @@ export function NavLinks({ onNavigate, marker = "nav-active" }: { onNavigate?: (
           </ViewTransition>
         )}
         <Icon
-          className={`relative h-4 w-4 shrink-0 ${active ? "text-flame-2" : "text-sidebar-ink/70 group-hover:text-white"}`}
+          className="relative h-4 w-4 shrink-0"
           strokeWidth={1.75}
         />
         <span className="relative truncate">{label}</span>
@@ -50,13 +50,13 @@ export function NavLinks({ onNavigate, marker = "nav-active" }: { onNavigate?: (
         {NAV_GROUPS.map((g, i) => (
           <div key={g.label ?? i}>
             {g.label && (
-              <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-[0.12em] text-sidebar-ink/45">{g.label}</p>
+              <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-[0.12em] text-ink-2">{g.label}</p>
             )}
             <div className="space-y-0.5">{g.items.map(link)}</div>
           </div>
         ))}
       </div>
-      <div className="mt-auto space-y-0.5 border-t border-white/[0.07] pt-3">{NAV_FOOTER.map(link)}</div>
+      <div className="mt-auto space-y-0.5 border-t border-line pt-3">{NAV_FOOTER.map(link)}</div>
     </nav>
   );
 }

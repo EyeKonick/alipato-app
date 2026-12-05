@@ -1,6 +1,7 @@
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { ColumnChart } from "@/components/charts/column-chart";
-import { Badge, Card, CardLink, Empty, PageHeader, Stat } from "@/components/ui";
+import { Badge, ButtonLink, Card, CardLink, Empty, PageHeader, Stat } from "@/components/ui";
 import { addDays, todayISO } from "@/lib/dates";
 import { formatDate, formatPeso } from "@/lib/format";
 import { syncBilling } from "@/lib/server/billing";
@@ -67,16 +68,18 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" subtitle={monthName} />
+      <PageHeader title="Dashboard" subtitle={monthName} action={
+        <ButtonLink href="/clients/new"><Plus aria-hidden size={16} /> Add client</ButtonLink>
+      } />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="Profit this month" value={formatPeso(income - spent)} accent />
         <Stat label="Income this month" value={formatPeso(income)} />
         <Stat label="Expenses this month" value={formatPeso(spent)} />
-        <Stat label="Profit this month" value={formatPeso(income - spent)} accent />
         <Stat label="Monthly retainers (MRR)" value={formatPeso(mrr)} hint={`${retainers.data?.length ?? 0} active`} />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        <Card title="Last 6 months" action={<CardLink href="/reports">Full report</CardLink>} className="lg:col-span-2">
+        <Card title="Cash flow · last 6 months" action={<CardLink href="/reports">Full report</CardLink>} className="lg:col-span-2">
           <ColumnChart
             height={200}
             labels={months.map((m) => m.label)}
@@ -87,7 +90,7 @@ export default async function Dashboard() {
           />
         </Card>
 
-        <Card title="Pipeline" action={<CardLink href="/clients?view=board">Board</CardLink>}>
+        <Card title="Client pipeline" action={<CardLink href="/clients?view=board">Board</CardLink>}>
           <ul className="-mx-2 text-sm">
             {pipeline.map((s) => (
               <li key={s.value}>

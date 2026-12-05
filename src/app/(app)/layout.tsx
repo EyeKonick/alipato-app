@@ -28,12 +28,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     .limit(30);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="mx-auto flex min-h-screen max-w-[1800px] md:gap-3 md:p-3">
       <a href="#main" className="sr-only z-50 rounded-lg bg-surface px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar name={profile.full_name || user.email?.split("@")[0] || ""} userId={user.id} notifications={notifications ?? []} />
-        <main id="main" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="main" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-5 lg:py-7">
           <PageTransition>{children}</PageTransition>
         </main>
       </div>

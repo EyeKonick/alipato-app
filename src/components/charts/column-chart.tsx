@@ -49,8 +49,8 @@ export function ColumnChart({ labels, series, height = H, unit = "peso" }: { lab
                 const v = s.values[i] ?? 0;
                 const h = Math.max(0, y(0) - y(v));
                 const x = x0 + k * (BAR + GAP);
-                const r = Math.min(4, h);
-                // 4px rounded data-end, square at the baseline
+                const r = Math.min(BAR / 2, h);
+                // Rounded data-end, square at the baseline
                 const d = h <= 0 ? "" : `M${x},${y(0)} V${y(v) + r} Q${x},${y(v)} ${x + r},${y(v)} H${x + BAR - r} Q${x + BAR},${y(v)} ${x + BAR},${y(v) + r} V${y(0)} Z`;
                 return d ? <path key={s.name} d={d} fill={s.color} /> : null;
               })}

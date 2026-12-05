@@ -8,20 +8,20 @@ export const instant = false;
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next } = await searchParams;
   return (
-    <main className="grid min-h-screen md:grid-cols-2">
-      <section className="login-enter relative hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-white md:flex">
+    <main className="grid min-h-screen gap-3 p-3 md:grid-cols-2">
+      <section className="login-enter relative hidden flex-col justify-between overflow-hidden rounded-3xl border border-line bg-[#f7eff6] p-12 text-ink md:flex">
         <Logo />
         <div>
           <h1 className="text-4xl font-semibold leading-tight">
             Every client, peso and <span className="flame-text">deadline</span> in one place.
           </h1>
-          <p className="mt-4 max-w-md text-sidebar-ink">
+          <p className="mt-4 max-w-md text-ink-2">
             Demos, live sites, retainers, expenses and tasks for the Alipato team.
           </p>
         </div>
-        <p className="text-xs text-sidebar-ink/60">Private workspace · team members only</p>
+        <p className="text-xs text-ink-2">Private workspace · team members only</p>
       </section>
-      <section className="flex items-center justify-center p-8">
+      <section className="flex items-center justify-center rounded-3xl border border-line bg-surface p-6 sm:p-8">
         <div className="login-enter w-full max-w-sm">
           <div className="mb-8 md:hidden"><Logo /></div>
           <h2 className="text-2xl font-semibold">Sign in</h2>
