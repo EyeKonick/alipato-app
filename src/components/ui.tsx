@@ -5,7 +5,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        <h1 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.02em] text-balance">{title}</h1>
+        <h1 className="text-3xl font-semibold leading-tight tracking-[-0.045em] text-balance">{title}</h1>
         {subtitle && <p className="mt-1.5 max-w-[65ch] text-sm text-ink-2">{subtitle}</p>}
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
@@ -15,10 +15,10 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 
 export function Card({ title, action, children, className = "" }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`card rounded-xl border border-line bg-surface p-5 ${className}`}>
+    <section className={`card min-w-0 rounded-2xl border border-line bg-surface p-5 ${className}`}>
       {(title || action) && (
         <div className={`mb-4 flex items-center justify-between gap-3 ${className.includes("p-0") ? "px-5 pt-4" : ""}`}>
-          {title && <h2 className="text-sm font-semibold text-ink">{title}</h2>}
+          {title && <h2 className="text-base font-semibold tracking-tight text-ink">{title}</h2>}
           {action}
         </div>
       )}
@@ -30,7 +30,7 @@ export function Card({ title, action, children, className = "" }: { title?: stri
 /** A quiet text link for a card's header, such as "Full report →". */
 export function CardLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="m-arrow-link shrink-0 text-[13px] font-medium text-ink-2 hover:text-flame-1">
+    <Link href={href} className="m-arrow-link shrink-0 rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-2 hover:text-flame-1">
       {children} <span aria-hidden>→</span>
     </Link>
   );
@@ -38,11 +38,10 @@ export function CardLink({ href, children }: { href: string; children: ReactNode
 
 export function Stat({ label, value, hint, accent }: { label: string; value: string; hint?: string; accent?: boolean }) {
   return (
-    <div className={`relative overflow-hidden rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(28_26_36/0.04)]`}>
-      {accent && <span aria-hidden className="flame-bg absolute inset-x-0 top-0 h-0.5" />}
-      <p className="text-xs font-medium uppercase tracking-wider text-ink-2">{label}</p>
-      <p className={`mt-2 text-[1.625rem] font-semibold leading-tight tracking-tight tabular-nums ${accent ? "flame-text" : ""}`}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink-2">{hint}</p>}
+    <div className={`relative min-w-0 overflow-hidden rounded-2xl border border-line p-5 shadow-sm ${accent ? "featured-stat" : "bg-surface"}`}>
+      <p className={`text-sm font-medium ${accent ? "text-white/90" : "text-ink-2"}`}>{label}</p>
+      <p className="mt-4 break-words text-[clamp(1.5rem,2.2vw,2.25rem)] font-semibold leading-tight tracking-[-0.045em] tabular-nums">{value}</p>
+      {hint && <p className={`mt-2 text-xs ${accent ? "text-white/85" : "text-ink-2"}`}>{hint}</p>}
     </div>
   );
 }
@@ -75,7 +74,7 @@ export function ButtonLink({ href, children, variant = "primary" }: { href: stri
       ? "flame-bg text-white shadow-sm"
       : "btn border border-line bg-surface text-ink hover:border-ink/25 hover:bg-surface-2";
   return (
-    <Link href={href} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium ${cls}`}>
+    <Link href={href} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ${cls}`}>
       {children}
     </Link>
   );

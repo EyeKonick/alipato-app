@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const inter = localFont({
+  variable: "--font-inter",
+  src: [
+    { path: "../assets/fonts/Inter-Regular.ttf", weight: "400 500" },
+    { path: "../assets/fonts/Inter-SemiBold.ttf", weight: "600" },
+    { path: "../assets/fonts/Inter-Bold.ttf", weight: "700" },
+  ],
+});
 
 // Every page is behind login and reads cookies, so routes may block on the session.
 export const instant = false;

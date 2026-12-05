@@ -45,11 +45,11 @@ export function MobileNav() {
       {open && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu" data-closing={closing || undefined}>
           <div className="drawer-scrim absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={close} />
-          <div className="drawer-panel sidebar-scroll relative flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto bg-sidebar pb-4 text-sidebar-ink shadow-[16px_0_48px_-16px_rgb(0_0_0/0.45)]">
-            <div className="flex h-16 shrink-0 items-center justify-between pl-6 pr-3 text-white">
+          <div className="drawer-panel sidebar-scroll relative flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto rounded-r-2xl bg-surface pb-4 text-ink shadow-[16px_0_48px_-16px_rgb(0_0_0/0.45)]">
+            <div className="flex h-16 shrink-0 items-center justify-between pl-6 pr-3">
               <Logo />
               <button type="button" onClick={close} aria-label="Close menu"
-                className="grid h-11 w-11 place-items-center rounded-lg hover:bg-white/10">
+                className="grid h-11 w-11 place-items-center rounded-lg hover:bg-surface-2">
                 <X className="h-5 w-5" />
               </button>
             </div>
