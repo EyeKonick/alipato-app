@@ -7,12 +7,14 @@ client-site analytics.
 ## Setup
 
 1. Create a free Supabase project.
-2. In the SQL editor, run every file in `supabase/migrations/` in order (0001 → 0004).
+2. In the SQL editor, run every file in `supabase/migrations/` in order (0001 → 0006).
 3. Auth → Providers → Email: turn **off** "Allow new users to sign up".
 4. Auth → Users → **Add user → Create new user** for each member: email
    `<username>@alipatosolutions.com` (e.g. `michael@alipatosolutions.com`), a password,
    and tick **Auto Confirm User**. Members then sign in with just the username.
    To reset a password, edit the user in the same screen.
+   New accounts start inactive (migration 0005). Activate each one in the SQL editor:
+   `update public.profiles set active = true where email = '<their email>';`
 5. Copy `.env.local.example` to `.env.local` and fill in the keys.
 6. `npm install` then `npm run dev` → http://localhost:3000
 

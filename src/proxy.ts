@@ -44,5 +44,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
+  // "\\." is a literal dot. A single "\." in a JS string is just "." (any character), which
+  // let paths like /projects/xpng skip the login check.
+  matcher: ["/((?!_next/static|_next/image|favicon\\.ico$|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
 };

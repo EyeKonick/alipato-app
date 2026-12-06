@@ -43,8 +43,9 @@ export async function saveTask(id: string | null, _prev: FormState, fd: FormData
   if (id) {
     const { data: before } = await supabase.from("tasks").select("assignee_id").eq("id", id).single();
     previousAssignee = before?.assignee_id ?? null;
-    const { error } = await supabase.from("tasks").update(row).eq("id", id);
+    const { data: saved, error } = await supabase.from("tasks").update(row).eq("id", id).select("id");
     if (error) return { error: error.message };
+    if (!saved?.length) return { error: "This task no longer exists, or you can't edit it." };
   } else {
     const st = TASK_STATUSES.some((s) => s.value === status) ? status : "todo";
     const { data, error } = await supabase

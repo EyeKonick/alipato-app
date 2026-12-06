@@ -33,8 +33,9 @@ export async function saveProject(id: string | null, _prev: FormState, fd: FormD
   const supabase = await createClient();
   let projectId = id;
   if (id) {
-    const { error } = await supabase.from("projects").update(row).eq("id", id);
+    const { data: saved, error } = await supabase.from("projects").update(row).eq("id", id).select("id");
     if (error) return { error: error.message };
+    if (!saved?.length) return { error: "This project no longer exists, or you can't edit it." };
   } else {
     const { data, error } = await supabase.from("projects").insert(row).select("id").single();
     if (error) return { error: error.message };

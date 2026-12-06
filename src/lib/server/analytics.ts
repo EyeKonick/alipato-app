@@ -25,7 +25,9 @@ export const ACTION_LABELS: Record<string, string> = {
   form_submit: "Form sends",
   click: "Other clicks",
 };
-export const actionLabel = (l: string) => ACTION_LABELS[l] ?? l;
+// Object.hasOwn: a visitor-sent label like "__proto__" or "constructor" must not pick up
+// a built-in from the object's prototype.
+export const actionLabel = (l: string) => String(Object.hasOwn(ACTION_LABELS, l) ? ACTION_LABELS[l] : l);
 
 export async function siteStats(siteId: string, from: string, to: string): Promise<SiteStats> {
   const supabase = await createClient();

@@ -26,7 +26,10 @@ export function isDiscordWebhook(url: string) {
 
 async function webhookUrl(supabase: SupabaseClient) {
   const { data } = await supabase.from("app_settings").select("discord_webhook_url").eq("id", 1).maybeSingle();
-  const url = data?.discord_webhook_url || process.env.DISCORD_WEBHOOK_URL || "";
+  // The settings row always exists, so no row means the caller is not an active team member
+  // (row-level security hid it). They must not reach the channel through the env fallback.
+  if (!data) return null;
+  const url = data.discord_webhook_url || process.env.DISCORD_WEBHOOK_URL || "";
   return isDiscordWebhook(url) ? url : null;
 }
 

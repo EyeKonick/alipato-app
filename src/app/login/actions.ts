@@ -25,7 +25,22 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: toLoginEmail(username), password });
   if (error) return { error: "Wrong username or password." };
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  redirect(safeNext(next));
+}
+
+// Only paths on this app. Browsers read "\" as "/", so "/\evil.com" would leave the site.
+// The check runs again on the cleaned-up path: "/.//evil.com" becomes "//evil.com" once
+// the URL parser removes the dot, and "//evil.com" is another site.
+function safeNext(next: string) {
+  const isLocal = (p: string) => p.startsWith("/") && !p.startsWith("//") && !/[\\\u0000-\u001f]/.test(p);
+  if (!isLocal(next)) return "/";
+  try {
+    const url = new URL(next, "http://app.local");
+    const path = url.pathname + url.search + url.hash;
+    return url.origin === "http://app.local" && isLocal(path) ? path : "/";
+  } catch {
+    return "/";
+  }
 }
 
 export async function signOut() {

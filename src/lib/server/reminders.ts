@@ -24,7 +24,7 @@ export async function runReminders(admin: SupabaseClient, today = todayISO()) {
     .lte("due_date", tomorrow);
   for (const t of tasks ?? []) {
     const who = (t.assignee_id ?? t.created_by) as string | null;
-    if (!who) continue;
+    if (!who || !team.includes(who)) continue; // nobody, or a deactivated member
     const [kind, key, title] =
       t.due_date === tomorrow ? ["task_due", `task_due_soon:${t.id}:${t.due_date}`, `Due tomorrow: ${t.title}`]
       : t.due_date === today ? ["task_due", `task_due:${t.id}:${t.due_date}`, `Due today: ${t.title}`]
